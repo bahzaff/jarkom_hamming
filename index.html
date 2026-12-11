@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamming Quest — Materi &amp; Game (Mode Clueless)</title>
+  <meta
+    name="description"
+    content="Media pembelajaran dan game interaktif Hamming Code (7,4), Syndrome Decoding, dan Hamming Distance dalam Mode Clueless."
+  />
+  <meta name="theme-color" content="#cfe7ff" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Hamming Quest — Materi & Game (Mode Clueless)" />
+  <meta
+    property="og:description"
+    content="Belajar dan latihan interaktif Hamming (7,4), Syndrome, dan Hamming Distance tanpa petunjuk."
+  />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body class="font-sans min-h-screen antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- Wadah Dashboard Utama -->
+  <div class="max-w-[1180px] mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+
+    <!-- =======================================================================
+         1. TOP FLOATING PILL NAVBAR (OPTIMAL MOBILE & DESKTOP)
+         ======================================================================= -->
+    <nav class="glass-card shadow-pill rounded-3xl md:rounded-full px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <!-- Kiri: Logo Serif -->
+      <div class="flex items-center gap-2 pl-0.5">
+        <span class="text-xl text-slate-900 leading-none select-none" aria-hidden="true">✳</span>
+        <span class="font-serif text-2xl sm:text-[26px] tracking-tight text-slate-900 leading-none">hamming</span>
+      </div>
+
+      <!-- Tengah: Tab Navigasi Level (Rapi di Mobile tanpa Terpotong) -->
+      <div class="order-3 md:order-2 w-full md:w-auto grid grid-cols-3 md:flex items-center gap-1 sm:gap-1.5 bg-slate-100/85 p-1 rounded-2xl md:rounded-full border border-slate-200/75">
+        <button id="tab-lv0" type="button" class="smooth-btn px-2 sm:px-4 py-1.5 rounded-xl md:rounded-full text-[11px] sm:text-[13px] font-semibold cursor-pointer text-center leading-tight">📖 Materi</button>
+        <button id="tab-lv1" type="button" class="smooth-btn px-2 sm:px-4 py-1.5 rounded-xl md:rounded-full text-[11px] sm:text-[13px] font-semibold cursor-pointer text-center leading-tight">
+          Hamming (7,4)
+        </button>
+        <button id="tab-lv2" type="button" class="smooth-btn px-2 sm:px-4 py-1.5 rounded-xl md:rounded-full text-[11px] sm:text-[13px] font-semibold cursor-pointer text-center leading-tight">
+          Syndrome
+        </button>
+        <button id="tab-lv3" type="button" class="smooth-btn px-2 sm:px-4 py-1.5 rounded-xl md:rounded-full text-[11px] sm:text-[13px] font-semibold cursor-pointer text-center leading-tight">
+          Hamming Distance
+        </button>
+      </div>
+
+      <!-- Kanan: Pill Status Mode Clueless & Badge Hitam Skor -->
+      <div class="order-2 md:order-3 flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-100/90 border border-sky-200/80 text-xs font-semibold text-sky-900">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+          Mode Clueless
+        </span>
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-xs sm:text-[13px] font-semibold shadow-sm">
+          <span class="text-slate-300 font-medium">Skor:</span>
+          <span id="ui-score" class="font-mono font-bold text-amber-300">0</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- =======================================================================
+         2. HEADER BAR DI BAWAH NAVBAR
+         ======================================================================= -->
+    <header class="px-1 sm:px-2 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <!-- Kiri: Avatar Bulat + Sapaan Serif -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 p-0.5 shadow-sm shrink-0">
+          <div class="w-full h-full rounded-full bg-white/95 flex items-center justify-center">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-serif text-[28px] sm:text-4xl text-slate-900 leading-none tracking-tight">
+            Halo, Penjaga Data!
+          </h1>
+        </div>
+      </div>
+
+      <!-- Tengah: Nama Misi Aktif -->
+      <div class="order-3 lg:order-2 w-full lg:w-auto text-left lg:text-center">
+        <span id="ui-mission-title" class="inline-flex items-center gap-2 text-xs sm:text-base font-bold text-slate-800">
+          Misi 1: Hamming (7,4)
+        </span>
+      </div>
+
+      <!-- Kanan: Tombol Pill Soal Baru -->
+      <div class="order-2 lg:order-3 flex items-center gap-2">
+        <button
+          id="btn-new-question"
+          type="button"
+          class="smooth-btn inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-white/90 hover:bg-white border border-white text-slate-800 text-xs sm:text-[13px] font-semibold shadow-sm cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span>Soal Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         3. GRID UTAMA 2 KOLOM PROPORSIONAL (DESKTOP) & 1 KOLOM (MOBILE: ARENA DI ATAS)
+         ======================================================================= -->
+    <section id="view-materi" class="glass-card shadow-glass rounded-3xl p-4 sm:p-6 space-y-4 hidden">
+      <div>
+        <h2 class="font-serif text-3xl sm:text-4xl text-slate-900 leading-none tracking-tight">Materi: Hamming Code</h2>
+        <p class="text-xs sm:text-[13px] text-slate-500 mt-1.5">Baca 3 materi singkat ini, lalu coba di game. Tujuannya: penerima bisa menemukan dan memperbaiki sendiri bit yang salah.</p>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100/85 p-1 rounded-2xl border border-slate-200/75">
+        <button type="button" data-mat="1" class="mat-tab smooth-btn px-2 py-2 rounded-xl text-[11px] sm:text-[13px] font-semibold cursor-pointer leading-tight">1. Hamming (7,4)</button>
+        <button type="button" data-mat="2" class="mat-tab smooth-btn px-2 py-2 rounded-xl text-[11px] sm:text-[13px] font-semibold cursor-pointer leading-tight">2. Syndrome</button>
+        <button type="button" data-mat="3" class="mat-tab smooth-btn px-2 py-2 rounded-xl text-[11px] sm:text-[13px] font-semibold cursor-pointer leading-tight">3. Hamming Distance</button>
+      </div>
+      <div id="materi-body" class="space-y-3"></div>
+      <div id="materi-cta" class="flex flex-wrap gap-2 pt-1"></div>
+    </section>
+
+    <main id="game-main" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+      <!-- =====================================================================
+           KOLOM KIRI (lg:col-span-4): Akurasi, Aktivitas Kuning, Referensi & Aturan
+           ===================================================================== -->
+      <aside class="lg:col-span-4 space-y-4 order-2 lg:order-1">
+
+        <!-- Kartu Akurasi & Ringkasan -->
+        <section class="glass-card shadow-glass rounded-3xl p-5 flex items-center justify-between gap-3">
+          <div>
+            <div id="ui-accuracy" class="text-5xl sm:text-[56px] font-light tracking-tight text-slate-900 leading-none">
+              100%
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1.5">
+              Skor Akurasi Misi
+            </p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-[11px] font-bold">
+              Tanpa Petunjuk
+            </span>
+            <p class="text-[11px] text-slate-500">Murni hitung manual</p>
+          </div>
+        </section>
+
+        <!-- Kartu Aksen Kuning Hangat ('Aktivitas Misi' tanpa statistik Bantuan) -->
+        <section class="amber-activity-card shadow-amberCard rounded-3xl p-5 text-[#1c1917] space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold tracking-tight">Aktivitas Misi</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/85 text-[11px] font-semibold text-amber-950 shadow-xs">
+              Statistik
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div>
+              <div id="stat-benar" class="text-2xl font-extrabold font-mono leading-tight">0</div>
+              <div class="text-[11px] font-semibold text-amber-950/75 mt-0.5">Benar</div>
+            </div>
+            <div>
+              <div id="stat-streak" class="text-2xl font-extrabold font-mono leading-tight">0</div>
+              <div class="text-[11px] font-semibold text-amber-950/75 mt-0.5">Streak</div>
+            </div>
+            <div>
+              <div id="stat-rounds" class="text-2xl font-extrabold font-mono leading-tight">0</div>
+              <div class="text-[11px] font-semibold text-amber-950/75 mt-0.5">Percobaan</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kartu Referensi Cepat Posisi Bit (1..7) -->
+        <section class="glass-card shadow-glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Referensi Posisi Bit (1–7)
+            </h2>
+            <span class="text-[11px] font-mono font-semibold text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-full">
+              Hamming (7,4)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900">
+              <span class="font-bold">1 = P1</span>
+              <span class="text-[10px] font-sans font-semibold text-amber-700">L1</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900">
+              <span class="font-bold">2 = P2</span>
+              <span class="text-[10px] font-sans font-semibold text-amber-700">L2</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-800">
+              <span class="font-bold">3 = D1</span>
+              <span class="text-[10px] font-sans font-medium text-slate-500">L1∩L2</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900">
+              <span class="font-bold">4 = P4</span>
+              <span class="text-[10px] font-sans font-semibold text-amber-700">L3</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-800">
+              <span class="font-bold">5 = D2</span>
+              <span class="text-[10px] font-sans font-medium text-slate-500">L1∩L3</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-800">
+              <span class="font-bold">6 = D3</span>
+              <span class="text-[10px] font-sans font-medium text-slate-500">L2∩L3</span>
+            </div>
+            <div class="col-span-2 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-950">
+              <span class="font-bold">7 = D4 (Pusat)</span>
+              <span class="text-[10px] font-sans font-semibold text-sky-700">L1 ∩ L2 ∩ L3</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kartu Aturan Singkat -->
+        <section class="glass-card shadow-glass rounded-3xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Aturan Main
+            </h2>
+            <span id="rules-level-pill" class="text-[11px] font-semibold text-slate-600">Hamming (7,4)</span>
+          </div>
+
+          <ul id="rules-list" class="divide-y divide-slate-200/75 text-xs text-slate-700 leading-relaxed">
+            <!-- Diisi dinamis sesuai level aktif -->
+          </ul>
+        </section>
+
+      </aside>
+
+      <!-- =====================================================================
+           KOLOM KANAN (lg:col-span-8): ARENA MISI INTERAKTIF UTAMA (DI ATAS DI MOBILE)
+           ===================================================================== -->
+      <section class="lg:col-span-8 order-1 lg:order-2">
+        <div class="glass-card shadow-glass rounded-3xl p-4 sm:p-6 space-y-5">
+
+          <!-- Header Kartu Arena -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
+            <div>
+              <h2 id="arena-heading" class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                Hamming (7,4)
+              </h2>
+              <p id="arena-subheading" class="text-xs sm:text-[13px] text-slate-500 mt-0.5">
+                Tujuan: ubah P1, P2, P4 sampai jumlah angka 1 di tiap lingkaran GENAP.
+              </p>
+            </div>
+            <span id="arena-pill-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              +100 Poin
+            </span>
+          </div>
+
+          <!-- =================================================================
+               VIEW A: TAB 1 (HAMMING 7,4) & TAB 2 (SYNDROME) — DIAGRAM VENN ANTI-GLITCH
+               ================================================================= -->
+          <div id="view-venn" class="space-y-4">
+
+            <!-- Wadah Diagram Venn Responsif Mobile (aspect-square, max-w-[340px], w-full) -->
+            <div class="w-full flex justify-center py-1">
+              <div class="relative w-full max-w-[340px] aspect-square mx-auto">
+                <!-- LAPISAN BELAKANG: SVG 3 Lingkaran Statis viewBox 360x360 (pointer-events: none) -->
+                <svg
+                  viewBox="0 0 360 360"
+                  class="absolute inset-0 w-full h-full pointer-events-none select-none"
+                  aria-hidden="true"
+                >
+                  <!-- Lingkaran 1 (Kiri-Atas: P1, D1, D2, D4) -->
+                  <circle
+                    id="svg-c1"
+                    class="venn-circle"
+                    cx="133" cy="140" r="97"
+                    fill="rgba(56, 189, 248, 0.14)"
+                    stroke="#38bdf8"
+                    stroke-width="2.5"
+                  />
+                  <!-- Lingkaran 2 (Kanan-Atas: P2, D1, D3, D4) -->
+                  <circle
+                    id="svg-c2"
+                    class="venn-circle"
+                    cx="227" cy="140" r="97"
+                    fill="rgba(167, 139, 250, 0.14)"
+                    stroke="#a78bfa"
+                    stroke-width="2.5"
+                  />
+                  <!-- Lingkaran 3 (Bawah: P4, D2, D3, D4) -->
+                  <circle
+                    id="svg-c3"
+                    class="venn-circle"
+                    cx="180" cy="220" r="97"
+                    fill="rgba(45, 212, 191, 0.14)"
+                    stroke="#2dd4bf"
+                    stroke-width="2.5"
+                  />
+                </svg>
+
+                <!-- Badge Label Lingkaran (Netral sebelum dicek, Genap/Ganjil setelah cek) -->
+                <div
+                  id="badge-l1"
+                  class="venn-badge px-2.5 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-bold whitespace-nowrap bg-white/95 border-sky-200 text-sky-800 shadow-xs"
+                  style="left: 16%; top: 7%;"
+                >
+                  L1 (S1)
+                </div>
+                <div
+                  id="badge-l2"
+                  class="venn-badge px-2.5 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-bold whitespace-nowrap bg-white/95 border-violet-200 text-violet-800 shadow-xs"
+                  style="left: 84%; top: 7%;"
+                >
+                  L2 (S2)
+                </div>
+                <div
+                  id="badge-l3"
+                  class="venn-badge px-2.5 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-bold whitespace-nowrap bg-white/95 border-teal-200 text-teal-800 shadow-xs"
+                  style="left: 50%; top: 94%;"
+                >
+                  L3 (S4)
+                </div>
+
+                <!-- LAPISAN DEPAN: 7 Tombol Bit HTML Murni (Anti-Glitch, Tanpa Scale) -->
+                <!-- Pos 1: P1 (L1) -->
+                <button
+                  id="node-1"
+                  type="button"
+                  data-pos="1"
+                  class="bit-node w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-full border-2 flex flex-col items-center justify-center leading-none"
+                  style="left: 25.5%; top: 32%;"
+                  aria-label="Bit P1 Posisi 1"
+                >
+                  <span class="node-val font-mono text-base sm:text-lg font-bold">0</span>
+                  <span class="font-mono text-[9px] sm:text-[10px] font-bold opacity-80 mt-0.5">P1</span>
+                </button>
+
+                <!-- Pos 2: P2 (L2) -->
+                <button
+                  id="node-2"
+                  type="button"
+                  data-pos="2"
+                  class="bit-node w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-full border-2 flex flex-col items-center justify-center leading-none"
+                  style="left: 74.5%; top: 32%;"
+                  aria-label="Bit P2 Posisi 2"
+                >
+                  <span class="node-val font-mono text-base sm:text-lg font-bold">0</span>
+                  <span class="font-mono text-[9px] sm:text-[10px] font-bold opacity-80 mt-0.5">P2</span>
+                </button>
+
+                <!-- Pos 3: D1 (L1 ∩ L2) -->
+                <button
+                  id="node-3"
+                  type="button"
+                  data-pos="3"
+                  class="bit-node w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-full border-2 flex flex-col items-center justify-center leading-none"
+                  style="left: 50%; top: 29.5%;"
+                  aria-label="Bit D1 Posisi 3"
+                >
+                  <span class="node-val font-mono text-base sm:text-lg font-bold">0</span>
+                  <span class="font-mono text-[9px] sm:text-[10px] font-bold opacity-80 mt-0.5">D1</span>
+                </button>
+
+                <!-- Pos 4: P4 (L3) -->
+                <button
+                  id="node-4"
+                  type="button"
+                  data-pos="4"
+                  class="bit-node w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-full border-2 flex flex-col items-center justify-center leading-none"
+                  style="left: 50%; top: 77%;"
+                  aria-label="Bit P4 Posisi 4"
+                >
+                  <span class="node-val font-mono text-base sm:text-lg font-bold">0</span>
+                  <span class="font-mono text-[9px] sm:text-[10px] font-bold opacity-80 mt-0.5">P4</span>
+                </button>
+
+                <!-- Pos 5: D2 (L1 ∩ L3) -->
+                <button
+                  id="node-5"
+                  type="button"
+                  data-pos="5"
+                  class="bit-node w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-full border-2 flex flex-col items-center justify-center leading-none"
+                  style="left: 35.5%; top: 55.5%;"
+                  aria-label="Bit D2 Posisi 5"
+                >
+                  <span class="node-val font-mono text-base sm:text-lg font-bold">0</span>
+                  <span class="font-mono text-[9px] sm:text-[10px] font-bold opacity-80 mt-0.5">D2</span>
+                </button>
+
+                <!-- Pos 6: D3 (L2 ∩ L3) -->
+                <button
+                  id="node-6"
+                  type="button"
+                  data-pos="6"
+                  class="bit-node w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-full border-2 flex flex-col items-center justify-center leading-none"
+                  style="left: 64.5%; top: 55.5%;"
+                  aria-label="Bit D3 Posisi 6"
+                >
+                  <span class="node-val font-mono text-base sm:text-lg font-bold">0</span>
+                  <span class="font-mono text-[9px] sm:text-[10px] font-bold opacity-80 mt-0.5">D3</span>
+                </button>
+
+                <!-- Pos 7: D4 (L1 ∩ L2 ∩ L3) -->
+                <button
+                  id="node-7"
+                  type="button"
+                  data-pos="7"
+                  class="bit-node w-11 h-11 sm:w-[50px] sm:h-[50px] rounded-full border-2 flex flex-col items-center justify-center leading-none"
+                  style="left: 50%; top: 47%;"
+                  aria-label="Bit D4 Posisi 7"
+                >
+                  <span class="node-val font-mono text-base sm:text-lg font-bold">0</span>
+                  <span class="font-mono text-[9px] sm:text-[10px] font-bold opacity-80 mt-0.5">D4</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Papan Coretan Syndrome Manual (Hanya tampil di Tab 2: Syndrome) -->
+            <div id="lv2-scratchpad" class="hidden bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700">
+                  Coretan Syndrome <span class="font-normal text-slate-500">(isi 1 jika lingkaran ganjil)</span>
+                </span>
+                <span id="scratch-decimal" class="text-xs font-mono font-bold text-slate-700 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
+                  000₂ = Pos 0
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button id="scratch-s4" type="button" class="smooth-btn rounded-xl border py-2 px-2 flex flex-col items-center justify-center cursor-pointer bg-white border-slate-200 hover:border-slate-400">
+                  <span class="text-[10px] font-semibold text-slate-500">S4 (L3 • 4)</span>
+                  <span class="scratch-val font-mono text-lg font-extrabold text-slate-900 leading-tight mt-0.5">0</span>
+                </button>
+                <button id="scratch-s2" type="button" class="smooth-btn rounded-xl border py-2 px-2 flex flex-col items-center justify-center cursor-pointer bg-white border-slate-200 hover:border-slate-400">
+                  <span class="text-[10px] font-semibold text-slate-500">S2 (L2 • 2)</span>
+                  <span class="scratch-val font-mono text-lg font-extrabold text-slate-900 leading-tight mt-0.5">0</span>
+                </button>
+                <button id="scratch-s1" type="button" class="smooth-btn rounded-xl border py-2 px-2 flex flex-col items-center justify-center cursor-pointer bg-white border-slate-200 hover:border-slate-400">
+                  <span class="text-[10px] font-semibold text-slate-500">S1 (L1 • 1)</span>
+                  <span class="scratch-val font-mono text-lg font-extrabold text-slate-900 leading-tight mt-0.5">0</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Baris Aksi Utama Tab 1 & 2 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div id="venn-selection-info" class="text-xs sm:text-[13px] font-medium text-slate-600">
+                Klik <strong class="text-slate-900">P1, P2, P4</strong> untuk ubah 0 ↔ 1.
+              </div>
+
+              <button
+                id="btn-primary-action"
+                type="button"
+                class="smooth-btn ml-auto px-5 py-2.5 rounded-full bg-[#111111] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer"
+              >
+                Cek Jawaban
+              </button>
+            </div>
+
+          </div>
+
+          <!-- =================================================================
+               VIEW B: TAB 3 — HAMMING DISTANCE (MODE CLUELESS)
+               ================================================================= -->
+          <div id="view-distance" class="hidden space-y-4">
+
+            <!-- Sinyal Rusak 7-Bit (Netral, tanpa spoiler) -->
+            <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Sinyal rusak yang diterima
+                </span>
+                <span class="text-[11px] font-medium text-slate-500">
+                  Ada 1 bit yang berubah
+                </span>
+              </div>
+
+              <div id="lv3-received-row" class="grid grid-cols-7 gap-1 sm:gap-2">
+                <!-- Diisi 7 kotak bit netral -->
+              </div>
+            </div>
+
+            <!-- 3 Kartu Kandidat Codeword Valid (Opsi A, B, C) -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1 px-1">
+                <span class="text-xs font-bold text-slate-700">
+                  Mana kode aslinya? Cari yang beda 1 bit:
+                </span>
+                <span id="lv3-reveal-note" class="text-[11px] font-medium text-slate-500">
+                  Hitung bit yang beda
+                </span>
+              </div>
+
+              <div id="lv3-candidates-list" class="space-y-2.5">
+                <!-- Diisi 3 kartu kandidat -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- =================================================================
+               KOTAK FEEDBACK HASIL CEK JAWABAN (TINGGI TETAP = ZERO LAYOUT SHIFT)
+               ================================================================= -->
+          <div
+            id="feedback-box"
+            class="min-h-[84px] sm:min-h-[76px] rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 smooth-btn"
+          >
+            <p id="feedback-text" class="text-xs sm:text-[13px] leading-relaxed">
+              Klik P1, P2, P4 sampai tiap lingkaran genap, lalu tekan "Cek Jawaban".
+            </p>
+
+            <button
+              id="btn-next-round"
+              type="button"
+              disabled
+              class="smooth-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold cursor-not-allowed bg-slate-200 text-slate-400"
+            >
+              Ronde Berikutnya →
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Logika Game Hamming Quest (7,4) — Mode Clueless -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
